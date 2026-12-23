@@ -7,6 +7,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import {
   searchAnime,
+  getAzList,
   getAnimeInfo,
   getEpisodes,
   getEpisodeServers,
@@ -35,6 +36,7 @@ app.get('/', (c) =>
     endpoints: {
       health: '/health',
       search: '/api/v2/hianime/search?q=',
+      azlist: '/api/v2/hianime/azlist/{sort}',
       anime: '/api/v2/hianime/anime/{id}',
       episodes: '/api/v2/hianime/anime/{id}/episodes',
       servers: '/api/v2/hianime/episode/servers?animeEpisodeId=',
@@ -55,6 +57,25 @@ function fail(c, err, status = 500) {
     status
   );
 }
+
+app.get('/api/v2/hianime/azlist/:sortOption', async (c) => {
+  try {
+    const sortOption = decodeURIComponent(c.req.param('sortOption') || 'all');
+    const page = Number(c.req.query('page') || 1) || 1;
+    return ok(c, await getAzList(sortOption, page));
+  } catch (e) {
+    return fail(c, e);
+  }
+});
+
+app.get('/api/v2/hianime/azlist', async (c) => {
+  try {
+    const page = Number(c.req.query('page') || 1) || 1;
+    return ok(c, await getAzList('all', page));
+  } catch (e) {
+    return fail(c, e);
+  }
+});
 
 app.get('/api/v2/hianime/search', async (c) => {
   try {
